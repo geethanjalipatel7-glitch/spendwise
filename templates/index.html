@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center py-5">
+  <div class="col-lg-7">
+    <span class="badge bg-warning text-dark mb-3 px-3 py-2">Smart Personal Finance</span>
+    <h1 class="display-5 fw-bold mb-3">Track every rupee. Master your monthly budget.</h1>
+    <p class="lead text-muted mb-4">Log income and expenses in seconds, monitor category spending limits with live progress bars, and export clean CSV reports anytime.</p>
+    <div class="d-flex gap-3">
+      <a href="{{ url_for('register') }}" class="btn btn-dark btn-lg px-4">Create Free Account</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline-dark btn-lg px-4">Sign In</a>
+    </div>
+  </div>
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Why SpendWise?</h5>
+      <ul class="list-unstyled mb-0 vstack gap-2 text-muted">
+        <li><strong>Instant Summary:</strong> Income, expenses, and net balance in one view.</li>
+        <li><strong>Category Budgets:</strong> Live progress bars with over-budget alerts.</li>
+        <li><strong>CSV Export:</strong> Download your transactions with one click.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+﻿{% extends "base.html" %}
+{% block title %}Budgets — SpendWise{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Set Monthly Category Budget</h5>
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select" required>
+            {% for cat in categories %}
+              {% if cat != 'Salary & Freelance' %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Monthly Limit (Rs.)</label>
+          <input type="number" step="0.01" min="1" name="monthly_limit" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-warning w-100 fw-semibold">Save Budget</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Active Monthly Budgets</h5>
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Category</th>
+            <th class="text-end">Monthly Limit</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in user_budgets %}
+            <tr>
+              <td class="fw-semibold">{{ b.category }}</td>
+              <td class="text-end">Rs. {{ "{:,.2f}".format(b.monthly_limit) }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('delete_budget', budget_id=b.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No monthly budgets configured yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard — SpendWise{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="text-muted small">Total Income</div>
+      <div class="fs-4 fw-bold text-success">Rs. {{ "{:,.2f}".format(total_income) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="text-muted small">Total Expenses</div>
+      <div class="fs-4 fw-bold text-danger">Rs. {{ "{:,.2f}".format(total_expense) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="text-muted small">Net Balance</div>
+      <div class="fs-4 fw-bold {{ 'text-primary' if net_balance >= 0 else 'text-danger' }}">Rs. {{ "{:,.2f}".format(net_balance) }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Add Transaction</h5>
+      <form method="post" action="{{ url_for('add_transaction') }}">
+        <div class="mb-3">
+          <label class="form-label">Type</label>
+          <select name="t_type" class="form-select">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount (Rs.)</label>
+          <input type="number" step="0.01" min="0.01" name="amount" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date</label>
+          <input type="date" name="t_date" value="{{ today }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Note</label>
+          <input type="text" name="note" class="form-control" placeholder="Optional note">
+        </div>
+        <button type="submit" class="btn btn-dark w-100">Save Transaction</button>
+      </form>
+    </div>
+
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">{{ current_month }} Budgets</h6>
+        <a href="{{ url_for('budgets') }}" class="small">Manage</a>
+      </div>
+      {% if budget_status %}
+        {% for b in budget_status %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>{{ b.category }}</span>
+              <span class="{{ 'text-danger fw-bold' if b.over else '' }}">Rs. {{ "{:,.0f}".format(b.spent) }} / Rs. {{ "{:,.0f}".format(b.limit) }}</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar {{ 'bg-danger' if b.over else ('bg-warning' if b.raw_pct >= 80 else 'bg-success') }}" style="width: {{ b.pct }}%"></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted small mb-0">No budgets set yet. <a href="{{ url_for('budgets') }}">Set one now</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="fw-bold mb-0">Transactions</h5>
+        <form method="get" class="d-flex gap-2">
+          <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="all" {{ 'selected' if filter_type == 'all' }}>All Types</option>
+            <option value="income" {{ 'selected' if filter_type == 'income' }}>Income</option>
+            <option value="expense" {{ 'selected' if filter_type == 'expense' }}>Expense</option>
+          </select>
+          <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="all">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {{ 'selected' if filter_cat == cat }}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th class="text-end">Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in transactions %}
+              <tr>
+                <td class="text-nowrap small">{{ tx.t_date }}</td>
+                <td><span class="badge bg-secondary-subtle text-dark">{{ tx.category }}</span></td>
+                <td class="small text-muted">{{ tx.note or '-' }}</td>
+                <td class="text-end fw-semibold {{ 'text-success' if tx.t_type == 'income' else 'text-danger' }}">
+                  {{ '+' if tx.t_type == 'income' else '-' }}Rs. {{ "{:,.2f}".format(tx.amount) }}
+                </td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('delete_transaction', tx_id=tx.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">x</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No transactions found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
